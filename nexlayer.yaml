@@ -1,0 +1,39 @@
+application:
+  name: maybe
+  pods:
+  - name: app
+    image: ghcr.io/maybe-finance/maybe:latest
+    path: /
+    servicePorts:
+    - 3000
+    vars:
+      RAILS_ENV: production
+      SECRET_KEY_BASE: "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2"
+      DATABASE_URL: "postgres://maybe:maybe@postgres.pod:5432/maybe"
+      REDIS_URL: "redis://redis.pod:6379/0"
+      RAILS_SERVE_STATIC_FILES: "true"
+      SELF_HOSTING_ENABLED: "true"
+    volumes:
+    - name: maybe-storage
+      mountPath: /rails/storage
+      size: 5Gi
+  - name: postgres
+    image: postgres:16-alpine
+    servicePorts:
+    - 5432
+    vars:
+      POSTGRES_DB: maybe
+      POSTGRES_USER: maybe
+      POSTGRES_PASSWORD: maybe
+    volumes:
+    - name: maybe-db
+      mountPath: /var/lib/postgresql/data
+      size: 5Gi
+  - name: redis
+    image: redis:7-alpine
+    servicePorts:
+    - 6379
+    volumes:
+    - name: maybe-redis
+      mountPath: /data
+      size: 2Gi
